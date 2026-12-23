@@ -881,24 +881,6 @@ export default function PharmacyOverview({ setNotice, onNavigate }: Props) {
           <button
             type="button"
             className="pharm-ov-kpi-card"
-            onClick={openIpdDrilldown}
-            title="Click to view IPD ward consumption breakdown"
-          >
-            <div className="pharm-ov-kpi-icon pharm-ov-kpi-icon--primary">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M2 4v16" />
-                <path d="M2 8h18a2 2 0 0 1 2 2v10" />
-                <path d="M2 17h20" />
-              </svg>
-            </div>
-            <p className="pharm-ov-kpi-label">IPD Pharmacy Charges</p>
-            <h3 className="pharm-ov-kpi-val">₹{(summary?.ipd_consumption_today ?? 0).toLocaleString("en-IN")}</h3>
-            <span className="pharm-ov-kpi-sub">{summary?.ipd_indents_count ?? 0} ward issues posted</span>
-          </button>
-
-          <button
-            type="button"
-            className="pharm-ov-kpi-card"
             onClick={openEmergencySalesDrilldown}
             title="Click to view Emergency medication issues"
           >
@@ -1010,12 +992,6 @@ export default function PharmacyOverview({ setNotice, onNavigate }: Props) {
             <div style={{ fontSize: "11px", color: "#64748b", fontWeight: 600 }}>OP Dispensations</div>
             <div style={{ fontSize: "1.25rem", fontWeight: 800, color: "#1B3B5A", marginTop: "2px" }}>
               {summary?.today_activity?.op_dispensations ?? summary?.opd_prescriptions_count ?? 0}
-            </div>
-          </div>
-          <div style={{ padding: "10px 14px", borderRadius: "8px", background: "#f8fafc", border: "1px solid #f1f5f9" }}>
-            <div style={{ fontSize: "11px", color: "#64748b", fontWeight: 600 }}>IPD Issues</div>
-            <div style={{ fontSize: "1.25rem", fontWeight: 800, color: "#0284c7", marginTop: "2px" }}>
-              {summary?.today_activity?.ipd_issues ?? summary?.ipd_indents_count ?? 0}
             </div>
           </div>
           <div style={{ padding: "10px 14px", borderRadius: "8px", background: "#f8fafc", border: "1px solid #f1f5f9" }}>
@@ -1137,10 +1113,6 @@ export default function PharmacyOverview({ setNotice, onNavigate }: Props) {
             <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
               <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: "#1B3B5A" }} />
               <span>OP Dispense</span>
-            </span>
-            <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: "#0284c7" }} />
-              <span>IPD Medication</span>
             </span>
             <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
               <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: "#dc2626" }} />
@@ -1536,7 +1508,6 @@ export default function PharmacyOverview({ setNotice, onNavigate }: Props) {
                 <th style={{ padding: "8px 10px", textAlign: "center" }}>Total Dispensed</th>
                 <th style={{ padding: "8px 10px", textAlign: "right" }}>Total Revenue</th>
                 <th style={{ padding: "8px 10px", textAlign: "center" }}>OP Share</th>
-                <th style={{ padding: "8px 10px", textAlign: "center" }}>IPD Share</th>
                 <th style={{ padding: "8px 10px", textAlign: "center" }}>Emergency Share</th>
               </tr>
             </thead>
@@ -1556,11 +1527,6 @@ export default function PharmacyOverview({ setNotice, onNavigate }: Props) {
                   <td style={{ padding: "8px 10px", textAlign: "center", color: "#64748b" }}>
                     <span style={{ background: "#f0fdfa", color: "#1B3B5A", padding: "2px 6px", borderRadius: "4px", fontSize: "11px", fontWeight: 600 }}>
                       {m.op_qty || 0}
-                    </span>
-                  </td>
-                  <td style={{ padding: "8px 10px", textAlign: "center", color: "#64748b" }}>
-                    <span style={{ background: "#f0f9ff", color: "#0284c7", padding: "2px 6px", borderRadius: "4px", fontSize: "11px", fontWeight: 600 }}>
-                      {m.ip_qty || 0}
                     </span>
                   </td>
                   <td style={{ padding: "8px 10px", textAlign: "center", color: "#64748b" }}>

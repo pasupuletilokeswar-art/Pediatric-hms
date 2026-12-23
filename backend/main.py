@@ -116,6 +116,7 @@ from routers.branding import router as branding_router
 from routers.doctor_notes import router as doctor_notes_router
 from routers.analysis_drilldown import router as analysis_drilldown_router
 from routers.patient_history import router as patient_history_router
+from routers.voice import router as voice_router
 
 from access_scope import patient_access_guard
 
@@ -127,6 +128,7 @@ for r in (
     billing_router, pharmacy_router, emar_router, lab_ot_accounts_hr_router, reports_exports_router,
     diagnostics_router, patient_reach_router, nursing_router, lab_orders_router,
     pre_bookings_router, branding_router, doctor_notes_router, analysis_drilldown_router, patient_history_router,
+    voice_router,
 ):
     app.include_router(r, dependencies=[Depends(patient_access_guard)])
 

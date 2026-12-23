@@ -34,10 +34,11 @@ export async function apiFetch<T = any>(path: string, options: RequestInit & { c
   const targetUrl = baseUrl.endsWith("/api") && cleanPath.startsWith("/api/")
     ? `${baseUrl.slice(0, -4)}${cleanPath}`
     : `${baseUrl}${cleanPath}`;
+  const isFormData = typeof FormData !== "undefined" && restOptions.body instanceof FormData;
   const fetchOptions: RequestInit = {
     ...restOptions,
     headers: {
-      "Content-Type": "application/json",
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
       "X-Hospital-Code": getHospitalCode(),
       ...(background ? { "X-Background-Refresh": "1" } : {}),
       ...(optionHeaders || {}),

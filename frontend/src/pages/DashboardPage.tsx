@@ -718,7 +718,6 @@ function ExecutiveDashboard({
     const opAmount = Math.max(activeTotal - ipAmount - labAmount - pharmacyAmount, 0);
     return [
       { module: "OP / General Billing", amount: opAmount, key: "op" },
-      { module: "IP (Inpatient) Billing", amount: ipAmount, key: "ip" },
       { module: "Pharmacy Sales", amount: pharmacyAmount, key: "pharmacy" },
       { module: "Lab & Diagnostics", amount: labAmount, key: "lab" },
       { module: "Pending / Due", amount: dueRevenue, key: "due" },

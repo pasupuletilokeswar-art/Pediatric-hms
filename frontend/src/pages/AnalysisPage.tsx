@@ -459,18 +459,8 @@ export default function AnalysisPage({ setNotice, onNavigate, hospitalSummary, d
           badgeBg="#ccfbf1"
           badgeColor="#0f766e"
           value={formatINR(totalRevenue)}
-          footnote={summary && summary.revenue.outstanding > 0 ? `${formatINR(summary.revenue.outstanding)} still due on bills raised` : "Collected: OPD, IPD, Pharmacy & Diagnostics"}
+          footnote={summary && summary.revenue.outstanding > 0 ? `${formatINR(summary.revenue.outstanding)} still due on bills raised` : "Collected: OPD, Pharmacy & Diagnostics"}
           onClick={() => void showRevenueBreakdown()}
-        />
-        <KpiTile
-          label="Bed Occupancy (now)"
-          badgeText={bedBadge}
-          badgeBg="#eff6ff"
-          badgeColor="#1d4ed8"
-          value={<>{bedOccupied} / {bedCapacity} <span style={{ fontSize: "14px", fontWeight: 500, color: "#64748b" }}>Beds</span></>}
-          footnote={`${Math.max(bedCapacity - bedOccupied, 0)} Available across wards`}
-          footnoteColor="#16a34a"
-          onClick={() => void showRecords("beds", "")}
         />
         <KpiTile
           label={`Pharmacy Sales (${range.short})`}
@@ -545,40 +535,11 @@ export default function AnalysisPage({ setNotice, onNavigate, hospitalSummary, d
             </CardContent>
           </Card>
 
-          <Card className="panel">
-            <CardHeader><CardTitle>Ward Occupancy (now)</CardTitle></CardHeader>
-            <CardContent>
-              {wardBreakdown.length > 0 ? (
-                <div className="resp-ward-grid" style={{ gridTemplateColumns: `repeat(${Math.min(wardBreakdown.length, 3)}, minmax(0, 1fr))` }}>
-                  {wardBreakdown.map((w) => {
-                    const rate = w.occupied / Math.max(w.capacity, 1);
-                    const occupiedColor = rate > 0.8 ? "#dc2626" : rate > 0.5 ? "#f59e0b" : "#2563eb";
-                    return (
-                      <div key={w.ward} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
-                        <PieChart
-                          data={[{ label: "Occupied", value: w.occupied, color: occupiedColor }, { label: "Free", value: w.available, color: "#e2e8f0" }]}
-                          size={116}
-                          onSelect={() => void showRecords("ward", w.ward)}
-                        />
-                        <div style={{ textAlign: "center" }}>
-                          <strong style={{ display: "block", fontSize: "13px", color: "#0f172a" }}>{w.ward}</strong>
-                          <span style={{ fontSize: "11.5px", color: "#64748b" }}>{w.occupied}/{w.capacity} occupied · {w.available} free</span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <EmptyNote>No ward/bed configuration found.</EmptyNote>
-              )}
-            </CardContent>
-          </Card>
-
-          {visitBars.some((b) => b.value > 0) && (
+          {visitBars.slice(0, 1).some((b) => b.value > 0) && (
             <Card className="panel" style={{ gridColumn: "1 / -1" }}>
-              <CardHeader><CardTitle>OP vs IP vs Emergency Volume — {range.label}</CardTitle></CardHeader>
+              <CardHeader><CardTitle>OP Volume — {range.label}</CardTitle></CardHeader>
               <CardContent>
-                <BarChart data={visitBars} barColor="#2563eb" onSelect={(i) => void showRecords("ipop", ["op", "ip", "er"][i])} />
+                <BarChart data={visitBars.slice(0, 1)} barColor="#2563eb" onSelect={() => void showRecords("ipop", "op")} />
               </CardContent>
             </Card>
           )}

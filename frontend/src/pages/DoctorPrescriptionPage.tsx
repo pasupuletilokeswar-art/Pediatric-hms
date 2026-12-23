@@ -8,6 +8,7 @@ import type { DoctorSchedule, Notice } from "../types";
 import BrandLogo from "../components/BrandLogo";
 import { fitMm, useBranding } from "../lib/branding";
 import { buildHospaiPrintFooterCss } from "../lib/printViaIframe";
+import VoiceConsultationBar, { type VoiceExtractedData } from "../components/VoiceConsultationBar";
 
 type Props = {
   setNotice: Dispatch<SetStateAction<Notice | null>>;
@@ -552,6 +553,7 @@ export default function DoctorPrescriptionPage({ setNotice, onOpenPatient, onNav
   // Lab Tests & Advice
   const [labTests, setLabTests] = useState("");
   const [advice, setAdvice] = useState("");
+  const [voiceSnapshot, setVoiceSnapshot] = useState<any>(null);
   const [followUpDate, setFollowUpDate] = useState(() => {
     const d = new Date();
     d.setDate(d.getDate() + 5);
@@ -2716,6 +2718,99 @@ export default function DoctorPrescriptionPage({ setNotice, onOpenPatient, onNav
       <div className="doctor-rx-layout-split">
         {/* LEFT COLUMN: Clinical Inputs & Prescription Form */}
         <div>
+          <VoiceConsultationBar
+            patientId={patientUhid || activeQueueItem?.uhid || activeQueueItem?.id || ""}
+            appointmentId={activeQueueItem?.id || ""}
+            setNotice={setNotice}
+            canUndo={Boolean(voiceSnapshot)}
+            onUndoAutofill={() => {
+              if (!voiceSnapshot) return;
+              setSymptoms(voiceSnapshot.symptoms);
+              setDiagnosis(voiceSnapshot.diagnosis);
+              setVitalsBp(voiceSnapshot.vitalsBp);
+              setVitalsPulse(voiceSnapshot.vitalsPulse);
+              setVitalsTemp(voiceSnapshot.vitalsTemp);
+              setVitalsWeight(voiceSnapshot.vitalsWeight);
+              setVitalsSpo2(voiceSnapshot.vitalsSpo2);
+              setLabFbs(voiceSnapshot.labFbs);
+              setLabPpbs(voiceSnapshot.labPpbs);
+              setLabHba1c(voiceSnapshot.labHba1c);
+              setLabTchol(voiceSnapshot.labTchol);
+              setLabLdl(voiceSnapshot.labLdl);
+              setLabTgl(voiceSnapshot.labTgl);
+              setLabVitd(voiceSnapshot.labVitd);
+              setMedicines(voiceSnapshot.medicines);
+              setLabTests(voiceSnapshot.labTests);
+              setAdvice(voiceSnapshot.advice);
+              setFollowUpDate(voiceSnapshot.followUpDate);
+              setVoiceSnapshot(null);
+              setNotice({ type: "info", message: "Reverted voice-populated fields." });
+            }}
+            onApplyExtracted={(data: VoiceExtractedData, _transcript: string, overwrite: boolean) => {
+              setVoiceSnapshot({
+                symptoms,
+                diagnosis,
+                vitalsBp,
+                vitalsPulse,
+                vitalsTemp,
+                vitalsWeight,
+                vitalsSpo2,
+                labFbs,
+                labPpbs,
+                labHba1c,
+                labTchol,
+                labLdl,
+                labTgl,
+                labVitd,
+                medicines,
+                labTests,
+                advice,
+                followUpDate,
+              });
+              const pick = (cur: string, next: string) => (next && (overwrite || !cur.trim()) ? next : cur);
+              setSymptoms((c) => pick(c, data.symptoms));
+              setDiagnosis((c) => pick(c, data.diagnosis));
+              setVitalsBp((c) => pick(c, data.vitals?.bp || ""));
+              setVitalsPulse((c) => pick(c, data.vitals?.pulse || ""));
+              setVitalsTemp((c) => pick(c, data.vitals?.temp || ""));
+              setVitalsWeight((c) => pick(c, data.vitals?.weight || ""));
+              setVitalsSpo2((c) => pick(c, data.vitals?.spo2 || ""));
+              setLabFbs((c) => pick(c, data.labs?.fbs || ""));
+              setLabPpbs((c) => pick(c, data.labs?.ppbs || ""));
+              setLabHba1c((c) => pick(c, data.labs?.hba1c || ""));
+              setLabTchol((c) => pick(c, data.labs?.tchol || ""));
+              setLabLdl((c) => pick(c, data.labs?.ldl || ""));
+              setLabTgl((c) => pick(c, data.labs?.tgl || ""));
+              setLabVitd((c) => pick(c, data.labs?.vitd || ""));
+              setAdvice((c) => pick(c, data.advice || ""));
+              if (data.follow_up_date && (overwrite || !followUpDate)) setFollowUpDate(data.follow_up_date);
+              if (data.lab_tests?.length) {
+                const joined = data.lab_tests.join(", ");
+                setLabTests((c) => (overwrite || !c.trim() ? joined : `${c}, ${joined}`));
+              }
+              if (data.medicines?.length) {
+                const mapped: MedicineItem[] = data.medicines.map((m, idx) => {
+                  const freq = (m.frequency || "").trim();
+                  const parts = freq.match(/^(\d+)-(\d+)-(\d+)$/);
+                  return {
+                    id: `voice-${Date.now()}-${idx}`,
+                    medicine_name: m.medicine_name,
+                    dosage: m.dosage || "",
+                    frequency: freq,
+                    freq_m: parts ? parts[1] : "",
+                    freq_a: parts ? parts[2] : "",
+                    freq_n: parts ? parts[3] : "",
+                    duration: m.duration || "",
+                    instructions: m.instructions || "",
+                  };
+                });
+                setMedicines((prev) => {
+                  const nonEmpty = prev.filter((p) => p.medicine_name.trim());
+                  return overwrite || nonEmpty.length === 0 ? mapped : [...nonEmpty, ...mapped];
+                });
+              }
+            }}
+          />
           {/* Card 1: Patient Identification & Visit Details */}
           <section className="doctor-rx-card" style={{ marginBottom: "16px" }}>
             <div
@@ -3095,7 +3190,7 @@ export default function DoctorPrescriptionPage({ setNotice, onOpenPatient, onNav
               </div>
             </div>
 
-            <div className="resp-grid-2" style={{ gap: "12px", marginBottom: "14px" }}>
+            <div className="resp-grid-2" style={{ gap: "14px", marginBottom: "14px" }}>
               <div className="doctor-rx-field">
                 <label>Chief Complaints / Symptoms</label>
                 <input
@@ -3121,7 +3216,9 @@ export default function DoctorPrescriptionPage({ setNotice, onOpenPatient, onNav
               </div>
             </div>
 
-            {/* Vitals row */}
+            {/* Vitals Card (separate block) */}
+          </div>
+          <div className="doctor-rx-card" style={{ marginBottom: "16px" }}>
             <div className="resp-grid-5">
               <div className="doctor-rx-field">
                 <label style={{ fontSize: "11px" }}>Blood Pressure</label>
@@ -3177,101 +3274,6 @@ export default function DoctorPrescriptionPage({ setNotice, onOpenPatient, onNav
                   onChange={(e) => setVitalsSpo2(e.target.value)}
                   placeholder="e.g. 99%"
                 />
-              </div>
-            </div>
-
-            {/* Optional Lab Parameters Box (.doctor-rx-lab-box) */}
-            <div className="doctor-rx-lab-box">
-              <div className="doctor-rx-lab-header">
-                <span className="doctor-rx-lab-title">Recent Lab Parameters (Optional Reference)</span>
-                <button
-                  type="button"
-                  className="doctor-rx-lab-link"
-                  onClick={() => {
-                    setLabFbs("98");
-                    setLabPpbs("134");
-                    setLabHba1c("5.8");
-                    setLabTchol("182");
-                    setLabLdl("110");
-                    setLabTgl("145");
-                    setLabVitd("32");
-                  }}
-                >
-                  Fill Normal Defaults
-                </button>
-              </div>
-
-              <div className="doctor-rx-lab-grid">
-                <div className="doctor-rx-lab-item">
-                  <span className="lab-label">FBS (mg/dL)</span>
-                  <input
-                    type="text"
-                    className="lab-input"
-                    value={labFbs}
-                    onChange={(e) => setLabFbs(e.target.value)}
-                    placeholder="—"
-                  />
-                </div>
-                <div className="doctor-rx-lab-item">
-                  <span className="lab-label">PPBS (mg/dL)</span>
-                  <input
-                    type="text"
-                    className="lab-input"
-                    value={labPpbs}
-                    onChange={(e) => setLabPpbs(e.target.value)}
-                    placeholder="—"
-                  />
-                </div>
-                <div className="doctor-rx-lab-item">
-                  <span className="lab-label">HbA1c (%)</span>
-                  <input
-                    type="text"
-                    className="lab-input"
-                    value={labHba1c}
-                    onChange={(e) => setLabHba1c(e.target.value)}
-                    placeholder="—"
-                  />
-                </div>
-                <div className="doctor-rx-lab-item">
-                  <span className="lab-label">T. Chol (mg/dL)</span>
-                  <input
-                    type="text"
-                    className="lab-input"
-                    value={labTchol}
-                    onChange={(e) => setLabTchol(e.target.value)}
-                    placeholder="—"
-                  />
-                </div>
-                <div className="doctor-rx-lab-item">
-                  <span className="lab-label">LDL (mg/dL)</span>
-                  <input
-                    type="text"
-                    className="lab-input"
-                    value={labLdl}
-                    onChange={(e) => setLabLdl(e.target.value)}
-                    placeholder="—"
-                  />
-                </div>
-                <div className="doctor-rx-lab-item">
-                  <span className="lab-label">TGL (mg/dL)</span>
-                  <input
-                    type="text"
-                    className="lab-input"
-                    value={labTgl}
-                    onChange={(e) => setLabTgl(e.target.value)}
-                    placeholder="—"
-                  />
-                </div>
-                <div className="doctor-rx-lab-item">
-                  <span className="lab-label">Vit-D (ng/mL)</span>
-                  <input
-                    type="text"
-                    className="lab-input"
-                    value={labVitd}
-                    onChange={(e) => setLabVitd(e.target.value)}
-                    placeholder="—"
-                  />
-                </div>
               </div>
             </div>
           </div>
@@ -3378,20 +3380,23 @@ export default function DoctorPrescriptionPage({ setNotice, onOpenPatient, onNav
                         />
                       </td>
                       <td>
-                        <select
-                          className="duration-select"
+                        <input
+                          type="text"
+                          className="table-input"
+                          list="rx-duration-options"
+                          placeholder="e.g. 3 Days"
                           value={med.duration}
                           onChange={(e) => handleUpdateMedicine(med.id, "duration", e.target.value)}
-                        >
-                          <option value="">Select duration...</option>
-                          <option value="3 Days">3 Days</option>
-                          <option value="5 Days">5 Days</option>
-                          <option value="7 Days">7 Days</option>
-                          <option value="10 Days">10 Days</option>
-                          <option value="14 Days">14 Days</option>
-                          <option value="1 Month">1 Month</option>
-                          <option value="Continuous">Continuous</option>
-                        </select>
+                        />
+                        <datalist id="rx-duration-options">
+                          <option value="3 Days" />
+                          <option value="5 Days" />
+                          <option value="7 Days" />
+                          <option value="10 Days" />
+                          <option value="14 Days" />
+                          <option value="1 Month" />
+                          <option value="Continuous" />
+                        </datalist>
                       </td>
                       <td>
                         <input
