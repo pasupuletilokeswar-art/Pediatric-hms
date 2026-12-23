@@ -35,7 +35,6 @@ export const NAV_ITEMS: NavItem[] = [
 
   // 2. OP Management
   { id: "op-desk", label: "Doctor Scheduling", group: "op-management", module: "doctor-scheduling", permission: "patients.read", deniedHint: "You do not have permission to access this module." },
-  { id: "pre-booking", label: "Pre-booking", group: "op-management", module: "patients", permission: "patients.read", deniedHint: "You do not have permission to access Pre-booking." },
   { id: "add", label: "Patient Registration", group: "op-management", module: "patient-registration", permission: "patients.write", deniedHint: "You do not have permission to access this module." },
   { id: "op-queue-management", label: "Queue Management", group: "op-management", module: "queue-management", permission: "patients.read", deniedHint: "You do not have permission to access this module." },
   { id: "doctor-prescription", label: "Doctor Prescription", group: "op-management", module: "doctor-prescription", permission: "patients.read", deniedHint: "You do not have permission to access Doctor Prescription." },
@@ -44,8 +43,6 @@ export const NAV_ITEMS: NavItem[] = [
   { id: "patient-journey", label: "Patient Journey", group: "op-management", module: "consultation", permission: "patients.read", deniedHint: "You do not have permission to access this module." },
   { id: "doctors-history", label: "Doctors History", group: "op-management", module: "doctors-history", permission: "patients.read", deniedHint: "You do not have permission to access this module." },
 
-  // 3. Emergency / Casualty
-  { id: "emergency-worklist", label: "Emergency Worklist", group: "emergency", module: "emergency", permission: "patients.read", deniedHint: "You do not have permission to access Emergency." },
 
   // 4. Inpatient (IPD)
   { id: "ip-admission", label: "Inpatient Admission", group: "inpatient", module: "ip-management", permission: "patients.write", deniedHint: "You do not have permission to access this module." },
@@ -68,7 +65,6 @@ export const NAV_ITEMS: NavItem[] = [
   // 6. Pharmacy Module
   { id: "pharmacy-overview", label: "Overview", group: "pharmacy", module: "pharmacy", permission: "pharmacy.read", deniedHint: "You do not have permission to access Pharmacy." },
   { id: "pharmacy-op-dispense", label: "OP Dispense", group: "pharmacy", module: "pharmacy", permission: "pharmacy.read", deniedHint: "You do not have permission to access Pharmacy." },
-  { id: "pharmacy-ip-dispense", label: "IP Dispense", group: "pharmacy", module: "pharmacy", permission: "pharmacy.read", deniedHint: "You do not have permission to access Pharmacy." },
   { id: "pharmacy-inventory", label: "Inventory / Stock", group: "pharmacy", module: "pharmacy", permission: "pharmacy.read", deniedHint: "You do not have permission to access Pharmacy." },
   { id: "pharmacy-purchases", label: "Purchase & GRN", group: "pharmacy", module: "pharmacy", permission: "pharmacy.read", deniedHint: "You do not have permission to access Pharmacy." },
   { id: "pharmacy-suppliers", label: "Suppliers", group: "pharmacy", module: "pharmacy", permission: "pharmacy.read", deniedHint: "You do not have permission to access Pharmacy." },
@@ -80,7 +76,6 @@ export const NAV_ITEMS: NavItem[] = [
   // 7. Billing & Accounts Department
   { id: "billing-overview", label: "Overview", group: "billing", module: "billing", permission: "billing.read", deniedHint: "You do not have permission to access Billing." },
   { id: "billing-patient-bills", label: "Patient Bills & Payments", group: "billing", module: "billing", permission: "billing.read", deniedHint: "You do not have permission to access Billing." },
-  { id: "billing-ip-discharge", label: "IP Discharge Billing", group: "billing", module: "billing", permission: "billing.read", deniedHint: "You do not have permission to access Billing." },
   { id: "billing-advances-refunds", label: "Advances & Refunds", group: "billing", module: "billing", permission: "billing.read", deniedHint: "You do not have permission to access Billing." },
   { id: "billing-doctor-payouts", label: "Doctor Payouts", group: "billing", module: "finance", permission: "accounts.read", deniedHint: "You do not have permission to access Doctor Payouts." },
   { id: "billing-reports-day-close", label: "Reports & Day Close", group: "billing", module: "reports", permission: "reports.read", deniedHint: "You do not have permission to access Reports." },

@@ -2779,37 +2779,6 @@ export default function DoctorPrescriptionPage({ setNotice, onOpenPatient, onNav
               </div>
 
               <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                <label
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    padding: "5px 10px",
-                    borderRadius: "6px",
-                    border: "1px solid #D5DEE7",
-                    background: "#EFF3F7",
-                    color: ocrScanning ? "#5F6D7E" : "#1B3B5A",
-                    fontSize: "12px",
-                    fontWeight: 600,
-                    cursor: ocrScanning ? "not-allowed" : "pointer",
-                  }}
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3M7 12h10" />
-                  </svg>
-                  <span>{ocrScanning ? "Scanning…" : "Scan Prescription"}</span>
-                  <input
-                    type="file"
-                    accept="image/*,.tif,.tiff,.bmp,.webp,.gif"
-                    disabled={ocrScanning}
-                    style={{ display: "none" }}
-                    onChange={(e) => {
-                      void handleOcrUpload(e.target.files?.[0]);
-                      e.target.value = "";
-                    }}
-                  />
-                </label>
-
                 <button
                   type="button"
                   onClick={() => setPatientDirectoryModalOpen(true)}

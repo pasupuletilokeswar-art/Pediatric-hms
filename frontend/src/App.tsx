@@ -22,7 +22,6 @@ import { applyBranding, loadBranding } from "./lib/branding";
 import BillingClaimsPage from "./pages/BillingClaimsPage";
 import BillingOverviewPage from "./pages/billing/BillingOverviewPage";
 import PatientBillsPaymentsPage from "./pages/billing/PatientBillsPaymentsPage";
-import IpDischargeBillingPage from "./pages/billing/IpDischargeBillingPage";
 import AdvancesRefundsPage from "./pages/billing/AdvancesRefundsPage";
 import DoctorPayoutsPage from "./pages/billing/DoctorPayoutsPage";
 import ReportsDayClosePage from "./pages/billing/ReportsDayClosePage";
@@ -38,7 +37,6 @@ import ReadmitPage from "./pages/ReadmitPage";
 import ReportsPage from "./pages/ReportsPage";
 import PharmacyOverview from "./pages/pharmacy/PharmacyOverview";
 import PharmacyOpDispense from "./pages/pharmacy/PharmacyOpDispense";
-import PharmacyIpDispense from "./pages/pharmacy/PharmacyIpDispense";
 import PharmacyInventoryStock from "./pages/pharmacy/PharmacyInventoryStock";
 import PharmacyPurchasesGrn from "./pages/pharmacy/PharmacyPurchasesGrn";
 import PharmacySuppliers from "./pages/pharmacy/PharmacySuppliers";
@@ -48,7 +46,6 @@ import PharmacyProfitAnalysis from "./pages/pharmacy/PharmacyProfitAnalysis";
 import PharmacySettings from "./pages/pharmacy/PharmacySettings";
 import LabDiagnosticsCataloguePage from "./pages/LabDiagnosticsCataloguePage";
 import LabDiagnosticsOverviewPage from "./pages/LabDiagnosticsOverviewPage";
-import EmergencyWorklistPage from "./pages/EmergencyWorklistPage";
 import LabDiagnosticsSalesPage from "./pages/LabDiagnosticsSalesPage";
 import LabDiagnosticsLabPage from "./pages/LabDiagnosticsLabPage";
 import LabDiagnosticsImagingPage from "./pages/LabDiagnosticsImagingPage";
@@ -59,16 +56,10 @@ import SettingsPage from "./pages/SettingsPage";
 import PlatformAdminPage from "./pages/PlatformAdminPage";
 import RegistrationDeskPage from "./pages/RegistrationDeskPage";
 import PatientJourneyPage from "./pages/PatientJourneyPage";
-import DischargeSummaryPage from "./pages/DischargeSummaryPage";
 import PatientReachAiPage from "./pages/PatientReachAiPage";
 import DoctorsHistoryPage from "./pages/DoctorsHistoryPage";
-import InpatientAdmissionPage from "./pages/InpatientAdmissionPage";
-import BedManagementPage from "./pages/BedManagementPage";
-import InpatientPatientsPage from "./pages/InpatientPatientsPage";
 import DoctorClinicalNotesPage from "./pages/DoctorClinicalNotesPage";
-import NurseEmarPage from "./pages/NurseEmarPage";
 import DoctorPrescriptionPage from "./pages/DoctorPrescriptionPage";
-import PreBookingPage from "./pages/PreBookingPage";
 import HospitalBrand from "./components/HospitalBrand";
 import { API_BASE, EMPTY_PATIENT_FORM, EMPTY_STATS, LEGACY_MODULE_EXPANSIONS, NAV_ITEMS, PAGE_MODULE_MAP } from "./lib/constants";
 import { apiFetch, getHospitalCode, reportError, setHospitalCode } from "./lib/api";
@@ -97,10 +88,6 @@ export const normalizeRouteAlias = (rawPage: string): string => {
     case "diag":
     case "lab-diagnostics":
       return "diag-overview";
-    case "inpatient":
-      return "inpatient-patients";
-    case "emergency":
-      return "emergency-worklist";
     case "registration":
     case "registration-desk":
     case "patient-registration":
@@ -666,8 +653,6 @@ function App() {
     const groups: Array<{ key: string; label: string; items: typeof sidebarNavItems }> = [
       { key: "overview", label: "Overview Module", items: [] },
       { key: "op-management", label: "OP Management Module", items: [] },
-      { key: "emergency", label: "Emergency / Casualty", items: [] },
-      { key: "inpatient", label: "Inpatient (IPD) Module", items: [] },
       { key: "lab-diagnostics", label: "Lab & Diagnostics Department", items: [] },
       { key: "pharmacy", label: "Pharmacy Module", items: [] },
       { key: "billing", label: "Billing & Accounts Department", items: [] },
@@ -695,7 +680,6 @@ function App() {
     const candidatePages = [
       "dashboard",
       "op-desk",
-      "pre-booking",
       "add",
       "op-queue-management",
       "doctor-prescription",
@@ -1462,19 +1446,6 @@ function App() {
                 <span>OP Dispense</span>
               </button>
 
-              {/* 3. IP Dispense */}
-              <button
-                type="button"
-                className={`sidebar-tab ${page === "pharmacy-ip-dispense" || page === "pharmacy-ward-indents" || page === "pharmacy-medication-orders" || page === "pharmacy-emar" ? "active" : ""}`}
-                onClick={() => {
-                  setIsSidebarOpen(false);
-                  navigateToPage("pharmacy-ip-dispense");
-                }}
-              >
-                <span className="sidebar-tab-icon"><SidebarIcon name="bed" /></span>
-                <span>IP Dispense</span>
-              </button>
-
               {/* 4. Inventory / Stock */}
               <button
                 type="button"
@@ -1750,14 +1721,6 @@ function App() {
           />
         )}
 
-        {page === "pre-booking" && (
-          <PreBookingPage
-            key={pageKeys[page] || 0}
-            setNotice={setNotice}
-            onNavigate={navigateToPage}
-          />
-        )}
-
         {page === "consent-desk" && hasPermission("patients.write") && (
           <RegistrationDeskPage key={pageKeys[page] || 0} mode="consent" selectedPatient={selectedPatient} setNotice={setNotice} />
         )}
@@ -1785,14 +1748,8 @@ function App() {
             scopedDoctor={scopedDoctor}
           />
         )}
-        {page === "ip-admission" && hasPermission("patients.write") && <InpatientAdmissionPage key={pageKeys[page] || 0} setNotice={setNotice} onNavigate={navigateToPage} />}
-        {page === "bed-management" && hasPermission("patients.write") && <BedManagementPage key={pageKeys[page] || 0} setNotice={setNotice} onNavigate={navigateToPage} />}
-        {page === "inpatient-patients" && hasPermission("patients.read") && <InpatientPatientsPage key={pageKeys[page] || 0} setNotice={setNotice} onNavigate={navigateToPage} />}
         {page === "doctor-clinicals" && hasPermission("patients.read") && (
           <DoctorClinicalNotesPage key={pageKeys[page] || 0} setNotice={setNotice} scopedDoctor={scopedDoctor} isNurse={isNurseUser(user)} isAdmin={isAdmin} canRecord={hasPermission("patients.write")} username={user?.username || ""} />
-        )}
-        {page === "nurse-station" && hasPermission("patients.write") && (
-          <NurseEmarPage key={pageKeys[page] || 0} setNotice={setNotice} />
         )}
 
         {page === "patient-journey" && hasPermission("patients.read") && (
@@ -1802,10 +1759,6 @@ function App() {
             onNavigate={navigateToPage}
             selectedPatient={selectedPatient}
           />
-        )}
-
-        {page === "discharge-summary" && hasPermission("patients.read") && (
-          <DischargeSummaryPage key={pageKeys[page] || 0} setNotice={setNotice} selectedPatient={selectedPatient} canEdit={hasPermission("patients.write")} canApprove={hasPermission("clinical.author")} />
         )}
 
         {page === "patient-reach-ai" && hasPermission("patients.read") && (
@@ -1881,15 +1834,6 @@ function App() {
             onSelectPatient={handleSelectPatient}
           />
         )}
-        {page === "billing-ip-discharge" && hasPermission("billing.read") && (
-          <IpDischargeBillingPage
-            key={pageKeys[page] || 0}
-            setNotice={setNotice}
-            onNavigate={navigateToPage}
-            selectedPatient={selectedPatient}
-            onSelectPatient={handleSelectPatient}
-          />
-        )}
         {page === "billing-advances-refunds" && hasPermission("billing.read") && (
           <AdvancesRefundsPage
             key={pageKeys[page] || 0}
@@ -1911,9 +1855,6 @@ function App() {
 
         {page === "diag-overview" && (hasPermission("diag.read") || hasPermission("lab.read")) && (
           <LabDiagnosticsOverviewPage key={pageKeys[page] || 0} setNotice={setNotice} onNavigate={navigateToPage} />
-        )}
-        {page === "emergency-worklist" && hasPermission("patients.read") && (
-          <EmergencyWorklistPage key={pageKeys[page] || 0} setNotice={setNotice} onNavigate={navigateToPage} />
         )}
         {page === "diag-orders-billing" && (hasPermission("diag.read") || hasPermission("lab.read") || hasPermission("diag.order")) && (
           <LabDiagnosticsSalesPage key={pageKeys[page] || 0} setNotice={setNotice} onNavigate={navigateToPage} />
@@ -1954,9 +1895,6 @@ function App() {
         )}
         {(page === "pharmacy-op-dispense" || page === "pharmacy-dispense" || page === "pharmacy-billing-insurance") && hasPermission("pharmacy.read") && (
           <PharmacyOpDispense key={pageKeys[page] || 0} setNotice={setNotice} onNavigate={navigateToPage} />
-        )}
-        {(page === "pharmacy-ip-dispense" || page === "pharmacy-ward-indents" || page === "pharmacy-medication-orders" || page === "pharmacy-emar") && hasPermission("pharmacy.read") && (
-          <PharmacyIpDispense key={pageKeys[page] || 0} setNotice={setNotice} onNavigate={navigateToPage} />
         )}
         {(page === "pharmacy-inventory" || page.startsWith("pharmacy-inventory-")) && hasPermission("pharmacy.read") && (
           <PharmacyInventoryStock key={pageKeys[page] || 0} setNotice={setNotice} onNavigate={navigateToPage} />

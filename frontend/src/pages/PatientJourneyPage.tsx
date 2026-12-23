@@ -665,14 +665,6 @@ export default function PatientJourneyPage({ setNotice, onNavigate, selectedPati
               >
                 🔬 Diagnostics
               </button>
-              <button
-                type="button"
-                className="pharmacy-btn-outline"
-                style={{ height: "38px", padding: "0 14px", fontWeight: 600 }}
-                onClick={() => void openHistory("discharge")}
-              >
-                🛏️ IP Discharge
-              </button>
             </>
           )}
           <button type="button" onClick={() => void handleDownloadPdf()} disabled={!journey || exporting !== ""}

@@ -938,25 +938,6 @@ function ExecutiveDashboard({
           }
         />
         <KpiCard
-          icon={<svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 4v16" /><path d="M2 8h18a2 2 0 0 1 2 2v10" /><path d="M2 17h20" /><path d="M6 8v9" /></svg>}
-          label="Bed Occupancy"
-          value={`${bedOccupied} / ${bedCapacity} Beds`}
-          sub={`${bedOccupancyRate}% Occupied (${bedAvailable} Free)`}
-          iconBg="linear-gradient(135deg,#1E4E79,#1B3B5A)"
-          onClick={() => setBedOccupancyModalOpen(true)}
-          extra={
-            <div className="hosp-bed-progress-wrap">
-              <div className="hosp-bed-progress-track" role="progressbar" aria-valuenow={Number(bedOccupancyRate) || 0} aria-valuemin={0} aria-valuemax={100}>
-                <div className="hosp-bed-progress-fill" style={{ width: `${Math.min(100, Math.max(0, Number(bedOccupancyRate) || 0))}%` }} />
-              </div>
-              <div className="hosp-bed-badges">
-                <span className="hosp-bed-badge-warn">{bedOccupancyRate}% Occupied</span>
-                <span className="hosp-bed-badge-ok">{bedAvailable} Free</span>
-              </div>
-            </div>
-          }
-        />
-        <KpiCard
           icon={<svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>}
           label={selectedDateRevenueLabel}
           value={selectedDateRevenueValue}
@@ -1009,7 +990,6 @@ function ExecutiveDashboard({
               { label: "Patient Journey", icon: "🗺️", page: "patient-journey" },
               { label: "Doctor Scheduling", icon: "🩺", page: "op-desk" },
               { label: "Re-visit", icon: "🔄", page: "readmit" },
-              { label: "Bed Management", icon: "🛏️", page: "bed-management" },
               { label: "Pharmacy Operations", icon: "💊", page: "pharmacy-overview" },
               { label: "Lab & Diagnostic Billing", icon: "🧪", page: "diag-overview" },
               { label: "Revenue Reports", icon: "📊", page: "billing-module-collections" },

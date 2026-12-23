@@ -796,20 +796,6 @@ export default function PharmacyOverview({ setNotice, onNavigate }: Props) {
 
           <button
             type="button"
-            className="pharm-ov-btn pharm-ov-btn-secondary"
-            onClick={() => onNavigate("pharmacy-ip-dispense")}
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M2 4v16" />
-              <path d="M2 8h18a2 2 0 0 1 2 2v10" />
-              <path d="M2 17h20" />
-              <path d="M6 8v9" />
-            </svg>
-            <span>IP Dispense</span>
-          </button>
-
-          <button
-            type="button"
             className="pharm-ov-btn pharm-ov-btn-urgent"
             onClick={handleOpenEmergencyModal}
           >
@@ -2057,7 +2043,6 @@ export default function PharmacyOverview({ setNotice, onNavigate }: Props) {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "10px" }}>
           {[
             { label: "OP Dispense", page: "pharmacy-op-dispense", color: "#1B3B5A", icon: "💊" },
-            { label: "IP Dispense", page: "pharmacy-ip-dispense", color: "#0284c7", icon: "🏥" },
             { label: "Emergency Dispense", action: handleOpenEmergencyModal, color: "#dc2626", icon: "⚡" },
             { label: "View Stock", page: "pharmacy-inventory-stock", color: "#f59e0b", icon: "📦" },
             { label: "Stock Adjustment", page: "pharmacy-inventory-stock", color: "#7c3aed", icon: "⚖️" },
